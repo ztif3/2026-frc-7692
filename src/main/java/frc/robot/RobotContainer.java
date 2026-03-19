@@ -7,6 +7,7 @@ package frc.robot;
 import static edu.wpi.first.units.Units.MetersPerSecond;
 
 import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.config.RobotConfig;
 import com.pathplanner.lib.controllers.PPLTVController;
 
@@ -88,7 +89,11 @@ public class RobotContainer {
                 RobotContainer::isRedAlliance,
                 drivetrain);
 
-        // TODO Add named commands
+        // Add named commands
+        NamedCommands.registerCommand("Trench Voltage Shot", shooter.setVoltageCmd(Constants.trenchShotVolt));
+        NamedCommands.registerCommand("Hub Voltage Shot", shooter.setVoltageCmd(Constants.hubShotVolt));
+        NamedCommands.registerCommand("Intake", intakeCmd());
+        NamedCommands.registerCommand("Feed Shooter", indexer.setVoltageCmd(Constants.indexerShootVolt));
     }
 
     /**
@@ -135,7 +140,21 @@ public class RobotContainer {
      * @param vel   target velocity
      * @return  a command group to shooter fuel with velocity control
      */
-    public Command shootCmd(AngularVelocity vel) {
+    public Command hubShootCmd(AngularVelocity vel) {
+        return Commands.parallel(
+                shooter.setVelocityCmd(vel),
+                indexer.autoIndexCmd(
+                        Constants.indexerShootVolt,
+                        () -> shooter.atTargetVel(Constants.shotVelTol)));
+
+    }
+
+    /**
+     * Gets a command group to shooter fuel with velocity control
+     * @param vel   target velocity
+     * @return  a command group to shooter fuel with velocity control
+     */
+    public Command trenchShootCmd(AngularVelocity vel) {
         return Commands.parallel(
                 shooter.setVelocityCmd(vel),
                 indexer.autoIndexCmd(
